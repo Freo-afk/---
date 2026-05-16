@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Плаха</title>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Outfit:wght@400;500;700;800&display=swap');
+
+    :root {
+        --reader-bg: radial-gradient(circle at top, rgba(255,255,255,0.28), transparent 24%), linear-gradient(135deg, #fff7b2 0%, #a8f0b5 44%, #a2cbff 100%);
+        --accent: #2563eb;
+        --accent-strong: #1d4ed8;
+        --shadow-color: rgba(16, 24, 40, 0.18);
+        --blob-one: rgba(255, 224, 107, 0.75);
+        --blob-two: rgba(77, 180, 255, 0.7);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        position: relative;
+        isolation: isolate;
+        margin: 0;
+        min-height: 100vh;
+        padding: clamp(14px, 4vw, 32px);
+        font-family: 'Literata', Georgia, serif;
+        background: var(--reader-bg);
+        color: #182233;
+        overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+        content: '';
+        position: fixed;
+        inset: auto;
+        width: 42vmax;
+        height: 42vmax;
+        border-radius: 50%;
+        filter: blur(22px);
+        opacity: 0.35;
+        z-index: 0;
+        pointer-events: none;
+        animation: driftGlow 15s ease-in-out infinite;
+    }
+
+    body::before {
+        top: -12vmax;
+        right: -8vmax;
+        background: var(--blob-one);
+    }
+
+    body::after {
+        left: -10vmax;
+        bottom: -14vmax;
+        background: var(--blob-two);
+        animation-delay: -6s;
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 960px);
+        margin: 0 auto;
+        padding: clamp(24px, 5vw, 50px);
+        background: rgba(255, 255, 255, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: clamp(24px, 4vw, 36px);
+        box-shadow: 0 30px 80px var(--shadow-color);
+        backdrop-filter: blur(20px);
+        overflow: hidden;
+        animation: readerEnter 0.9s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .container::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 10px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-strong), var(--accent));
+        background-size: 200% 100%;
+        animation: pulseRibbon 6s linear infinite;
+    }
+
+    h1 {
+        margin: 0 0 30px;
+        text-align: center;
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(1.95rem, 4vw, 3rem);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        color: #142235;
+        text-wrap: balance;
+        animation: fadeRise 0.75s ease both;
+    }
+
+    #text {
+        display: grid;
+        gap: 18px;
+    }
+
+    #text p {
+        margin: 0;
+        font-size: clamp(1rem, 2.15vw, 1.09rem);
+        line-height: 1.95;
+        text-indent: clamp(18px, 3vw, 30px);
+        text-wrap: pretty;
+        animation: fadeRise 0.75s ease both;
+    }
+
+    .container > .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        margin-top: 32px;
+    }
+
+    button {
+        flex: 1 1 220px;
+        min-height: 56px;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 18px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        background-size: 180% 180%;
+        color: #fff;
+        font-family: 'Outfit', sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 18px 32px rgba(15, 23, 42, 0.16);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        animation: pulseGradient 5s ease infinite;
+    }
+
+    button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 22px 36px rgba(15, 23, 42, 0.22);
+        filter: saturate(1.08);
+    }
+
+    .container > .nav button:only-child {
+        max-width: 340px;
+        margin-inline: auto;
+    }
+
+    body > .nav {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 960px);
+        margin: 16px auto 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        padding: 0 2px 18px;
+    }
+
+    body > .nav a {
+        min-width: 48px;
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 15px;
+        border-radius: 16px;
+        text-decoration: none;
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        color: #19304a;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        box-shadow: 0 14px 26px rgba(15, 23, 42, 0.12);
+        transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    body > .nav a:hover {
+        transform: translateY(-3px);
+        background: #ffffff;
+        box-shadow: 0 18px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    body > .nav a.active {
+        color: #ffffff;
+        border-color: transparent;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        box-shadow: 0 18px 34px color-mix(in srgb, var(--accent) 28%, rgba(15, 23, 42, 0.2));
+    }
+
+    body > .nav a.lol {
+        color: #0f4c81;
+        background: rgba(230, 244, 255, 0.96);
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--accent) 26%, white);
+    }
+
+    @keyframes driftGlow {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(2vmax, -1.5vmax, 0) scale(1.08); }
+    }
+
+    @keyframes readerEnter {
+        from { opacity: 0; transform: translateY(24px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeRise {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseRibbon {
+        from { background-position: 0% 50%; }
+        to { background-position: 200% 50%; }
+    }
+
+    @keyframes pulseGradient {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+
+    @media (max-width: 640px) {
+        body {
+            padding: 12px;
+        }
+
+        .container {
+            padding: 20px 16px 24px;
+            border-radius: 26px;
+        }
+
+        #text p {
+            text-indent: 0;
+            line-height: 1.86;
+        }
+
+        .container > .nav {
+            margin-top: 24px;
+        }
+
+        button {
+            width: 100%;
+        }
+
+        body > .nav {
+            gap: 8px;
+        }
+
+        body > .nav a {
+            flex: 1 1 46px;
+            padding: 10px 12px;
+        }
+    }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1> Джамиля - Первая страница</h1>
+
+
+<div id="text"></div>
+
+<div class="nav">
+    <button onclick="goHome()">Домой</button>
+    <button onclick="nextPage()">Следующая страница</button>
+</div>
+
+</div>
+
+<script>
+const rawText = `Я подходил к ним, волоча по земле кнут, и, когда бригадир заметил меня, он необычайно обрадовался – видно, его осенила какая-то мысль.
+
+– Ну, если вы так уж боитесь за свою невестку, то вот ее кайни, – с радостью указал он на меня, – никому не позволит близко к ней подойти. Уж можете не сомневаться! Сеит у нас молодец. Эти вот ребятки – кормильцы наши, только они и выручают…
+
+Мать не дала бригадиру договорить.
+
+– Ой, да на кого же ты похож, бродяга ты мой! – запричитала она. – А голова-то, зарос весь… Отец-то наш тоже хорош, побрить голову сыну никак не найдет времени…
+
+– Ну вот и ладно, пусть сынок побалуется сегодня у стариков, голову побреет, – ловко подхватил Орозмат в тон матери. – Сеит, оставайся сегодня дома, лошадей подкорми, а завтра с утра дадим Джамиле бричку: будете вместе работать. Смотри у меня, отвечать будешь за нее. Да вы не тревожьтесь, байбиче, Сеит не даст ее в обиду. И если уж на то пошло, отправлю с ними Данияра. Вы ж его знаете: безобидный такой малый… ну, тот, что недавно с фронта вернулся. Вот и будут втроем на станцию зерно возить. Кто же посмеет тогда тронуть вашу невестку? Верно ведь, Сеит? Ты как думаешь, – вот хотим Джамилю возницей поставить, да мать не соглашается, уговори ты ее.
+
+Мне польстила похвала бригадира и то, что он советуется со мной, как со взрослым человеком. К тому же я сразу представил себе, как будет хорошо вместе с Джамилей ездить на станцию. И, сделав серьезное лицо, я сказал матери:
+
+– Ничего ей не сделается. Что, ее волки съедят, что ли?
+
+И, как завзятый ездовой, деловито сплюнув сквозь зубы, я поволок за собой кнут, степенно покачивая плечами.
+
+– Ишь ты! – изумилась мать и вроде бы обрадовалась, но тут же сердито прикрикнула: – Я вот тебе покажу волков. Тебе-то откуда знать, умник какой нашелся!
+
+– А кому же знать, как не ему, он у вас джигит двух семейств, гордиться можете! – вступился за меня Орозмат, опасливо поглядывая на мать: как бы она опять не заупрямилась.
+
+Но мать не возразила ему, только как-то сразу поникла и проговорила, тяжело вздохнув:
+
+– Какой уж там джигит, дитя еще, да и то день и ночь пропадает на работе… Джигиты-то наши ненаглядные бог знает где! Опустели наши дворы, точно брошенное стойбище…
+
+Я уже отошел далеко и не расслышал, что еще говорила мать. На ходу хлестнул кнутом угол дома так, что пыль пошла, и, не ответив даже на улыбку сестренки, которая, прихлопывая ладошками, лепила во дворе кизяки, важно прошел под навес. Тут я присел на корточки и не спеша вымыл руки, поливая себе из кувшина. Войдя затем в комнату, я выпил чашку кислого молока, а вторую отнес на подоконник и принялся крошить туда хлеб.
+
+Мать и Орозмат все еще были во дворе. Только они уже не спорили, а вели спокойный негромкий разговор. Должно быть, они говорили о моих братьях. Мать то и дело вытирала припухшие глаза рукавом платья и, задумчиво кивая головой в ответ на слова Орозмата, который, видно, утешал ее, смотрела затуманенным взором куда-то далеко-далеко, поверх деревьев, будто надеялась увидеть там своих сыновей.
+
+Поддавшись печали, мать, кажется, согласилась на предложение бригадира. А он, довольный, что добился своего, стегнул лошадь камчой и выехал со двора быстрой иноходью.
+
+Ни мать, ни я не подозревали тогда, конечно, чем все это кончится.
+
+Я нисколько не сомневался, что Джамиля управится с пароконной бричкой. Лошадей она знала, ведь Джамиля – дочь табунщика из горного аила Бакаир. Наш Садык тоже был табунщиком. Однажды весной на скачках он будто не сумел догнать Джамилю. Кто его знает, правда ли, но говорили, что после этого оскорбленный Садык похитил ее. Другие, впрочем, утверждали, что женились они по любви. Но как бы там ни было, а прожили они вместе всего четыре месяца. Потом началась война, и Садыка призвали в армию.
+
+Не знаю, чем объяснить, может, оттого, что Джамиля с детства гоняла с отцом табуны, – она у него была одна, и за дочь и за сына, – но в характере у нее проявлялись какие-то мужские черты, что-то резкое, а порой даже грубоватое. И работала Джамиля напористо, с мужской хваткой. С соседками ладить умела, но, если ее понапрасну задевали, никому не уступала в ругани, и бывали случаи, что и за волосы кое-кого таскала.
+
+Соседи не раз приходили жаловаться:
+
+– Что это у вас за невестка такая? Без году неделя, как переступила порог, а языком так и молотит! Ни тебе уважения, ни тебе стыдливости!
+
+– Вот и хорошо, что она такая! – отвечала на это мать. – Невестка у нас любит правду в глаза говорить. Это лучше, чем скрытничать да исподтишка жалить. Ваши тихонями прикидываются, а такие вот тихони – что протухшие яйца: снаружи чисто и гладко, а внутри – нос заткни.
+
+Отец и младшая мать никогда не обходились с Джамилей с той строгостью и придирчивостью, как это положено свекру и свекрови. Относились они к ней по-доброму, любили ее и желали только одного – чтобы она была верна богу и мужу.
+
+Я понимал их. Проводив в армию четырех сыновей, они находили утешение в Джамиле, единственной невестке двух дворов, и потому так дорожили ею. Но я не понимал своей матери. Не такой она человек, чтобы просто любить кого-нибудь. У моей матери властный и суровый характер. Она жила по своим правилам и никогда не изменяла им. Каждый год с приходом весны она ставила во дворе и окуривала можжевельником нашу кочевую юрту, которую отец сладил еще в молодости. Она и нас воспитала в строгом трудолюбии и почтении к старшим. Она требовала от всех членов семьи беспрекословного подчинения.
+
+А вот Джамиля с первых же дней, как пришла к нам, оказалась не такой, какой положено быть невестке. Правда, она уважала старших, слушалась их, но никогда не склоняла перед ними голову, зато и не язвила шепотком, отвернувшись в сторону, как другие молодухи. Она всегда прямо говорила то, что думала, и не боялась высказывать свои суждения. Мать часто поддерживала ее, соглашалась с ней, но всегда решающее слово оставляла за собой.
+
+Мне кажется, что мать видела в Джамиле, в ее прямодушии и справедливости, равного себе человека и втайне мечтала когда-нибудь поставить ее на свое место, сделать ее такой же властной хозяйкой, такой же байбиче, хранительницей семейного очага.
+
+– Благодари Аллаха, дочь моя, – поучала мать Джамилю, – ты пришла в крепкий благословенный дом. Это – твое счастье. Женское счастье – детей рожать да чтобы в доме достаток был. А у тебя, слава Богу, останется все, что нажили мы, старики, – в могилу ведь с собой не возьмем. Только счастье – оно живет у того, кто честь и совесть свою бережет. Помни об этом, соблюдай себя!..
+
+Но кое-что в Джамиле все-таки смущало свекровей: уж слишком откровенно была она весела, точно дитя малое. Порой, казалось бы, совсем беспричинно начинала смеяться, да еще так громко, радостно. А когда возвращалась с работы, то не входила, а вбегала во двор, перепрыгивая через арык. И ни с того ни с сего принималась целовать и обнимать то одну свекровь, то другую.
+
+А еще любила Джамиля петь, она постоянно напевала что-нибудь, не стесняясь старших. Все это, конечно, не вязалось с устоявшимися в аиле представлениями о поведении невестки в семье, но обе свекрови успокаивали себя тем, что со временем Джамиля остепенится: ведь в молодости все, мол, они такие. А для меня лучше Джамили никого не было на свете. Нам было вместе очень весело, мы могли хохотать без всякой причины и гоняться друг за другом по двору. 
+`;
+
+const paragraphs = rawText.split("\n\n");
+
+const container = document.getElementById("text");
+
+paragraphs.forEach(p => {
+    const el = document.createElement("p");
+    el.textContent = p.trim();
+    container.appendChild(el);
+});
+
+function goHome() {
+    window.location.href = "New .html";
+}
+
+function nextPage() {
+    window.location.href = "dja2.html";
+}
+</script>
+<div class="nav">
+        <!-- Ссылки на все страницы -->
+         <a href="New .html" class="lol">🏠</a>
+        <a href="dja.html" class="active">1</a>
+        <a href="dja2.html">2</a>
+    </div>
+</body>
+</html>
+

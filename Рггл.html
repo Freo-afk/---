@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вселенная Айтматова — Республиканская Олимпиада 2026</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,700;1,400&family=Montserrat:wght@400;700&display=swap');
+
+        :root {
+            --primary: #1a2a3a;
+            --accent: #d4af37; /* Золотой цвет победы */
+            --light: #f4f6f8;
+            --dark: #111;
+            --text: #2c3e50;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text);
+            background-color: var(--light);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .philosophy {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* Навигация */
+        nav {
+            background: var(--primary);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+        }
+
+        nav .logo {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: var(--accent);
+        }
+
+        /* Главный экран (Hero Section) */
+        header {
+            height: 100vh;
+            background: linear-gradient(rgba(26, 42, 58, 0.85), rgba(17, 17, 17, 0.9)), 
+                        url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=1920') no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #fff;
+            padding: 20px;
+            margin-top: 50px;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        header p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            background: #fff;
+        }
+
+        /* Секции */
+        section {
+            padding: 100px 10%;
+        }
+
+        section h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: var(--primary);
+            position: relative;
+        }
+
+        section h2::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: var(--accent);
+            margin: 15px auto 0;
+        }
+
+        /* Цитаты (Философия) */
+        #philosophy {
+            background: #fff;
+        }
+
+        .quote-card {
+            background: var(--light);
+            border-left: 5px solid var(--accent);
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* Интерактивная викторина */
+        #quiz-section {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        #quiz-section h2 {
+            color: #fff;
+        }
+
+        #quiz-container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 700px;
+            margin: 0 auto;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        #question {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            font-family: 'Merriweather', serif;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .quiz-btn {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+            padding: 15px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+        }
+
+        .quiz-btn:hover {
+            background: var(--accent);
+            color: var(--dark);
+            border-color: var(--accent);
+        }
+
+        .correct {
+            background: #2ecc71 !important;
+            border-color: #2ecc71 !important;
+            color: white;
+        }
+
+        .wrong {
+            background: #e74c3c !important;
+            border-color: #e74c3c !important;
+            color: white;
+        }
+
+        /* Подвал */
+        footer {
+            background: var(--dark);
+            color: #777;
+            text-align: center;
+            padding: 30px;
+            font-size: 0.9rem;
+            border-top: 3px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навигационная панель -->
+    <nav>
+        <div class="logo">ЧЫНГЫЗ АЙТМАТОВ</div>
+        <ul>
+            <li><a href="#about">О проекте</a></li>
+            <li><a href="#philosophy">Философия</a></li>
+            <li><a href="#quiz-section">Тест-модуль</a></li>
+        </ul>
+    </nav>
+
+    <!-- Главный экран -->
+    <header>
+        <h1>И дольше века длится след...</h1>
+        <p>Интерактивная образовательная платформа, посвященная исследованию гуманизма, экософии и планетарного мышления великого писателя Чынгыза Айтматова.</p>
+        <a href="#quiz-section" class="btn">Испытать знания</a>
+    </header>
+
+    <!-- О проекте -->
+    <section id="about">
+        <h2>Актуальность наследия</h2>
+        <p style="text-align: center; max-width: 800px; margin: 0 auto; font-size: 1.1rem;">
+            В XXI веке идеи Айтматова о потере исторической памяти (манкуртизме), разрушении экосистем (роман «Плаха») и космической ответственности человечества становятся пророческими. Наш ресурс создан для того, чтобы молодое поколение могло заново открыть для себя глубину его философии через призму современных технологий.
+        </p>
+    </section>
+
+    <!-- Философия / Цитаты -->
+    <section id="philosophy">
+        <h2>Золотые крупицы мысли</h2>
+        <div class="quote-card">
+            «Самое трудное для человека — каждый день быть человеком».
+        </div>
+        <div class="quote-card">
+            «Желудок умнее мозга, потому что желудок умеет тошнить. Мозг же глотает любую дрянь».
+        </div>
+        <div class="quote-card">
+            «Человек не понимает, сколько у него родины, пока не потеряет ее».
+        </div>
+    </section>
+
+    <!-- Интерактивный Квест/Викторина -->
+    <section id="quiz-section">
+        <h2>Интеллектуальный полигон</h2>
+        <div id="quiz-container">
+            <div id="quiz-box">
+                <div id="question">Загрузка вопроса...</div>
+                <div class="options-grid" id="options"></div>
+            </div>
+            <div id="result-box" style="display:none; text-align: center;">
+                <h3 style="color: var(--accent); font-size: 2rem; margin-bottom: 20px;">Тест завершен!</h3>
+                <p id="result-text" style="font-size: 1.2rem; margin-bottom: 25px;"></p>
+                <button class="btn" onclick="restartQuiz()">Пройти заново</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer>
+        <p>© 2026 Разработано для Республиканской олимпиады по IT и литературе. Все права защищены.</p>
+    </footer>
+
+    <!-- Скрипт викторины -->
+    <script>
+        const quizData = [
+            {
+                q: "Какое культовое понятие, означающее потерю исторической и культурной памяти, ввёл Ч. Айтматов?",
+                options: ["Атавизм", "Манкуртизм", "Нигилизм", "Ностальгия"],
+                correct: 1
+            },
+            {
+                q: "В каком романе Айтматова параллельно развиваются темы судьбы человека, волчьей пары (Акбары и Ташчайнара) и проблемы наркомании?",
+                options: ["«И дольше века длится день»", "«Белый пароход»", "«Плаха»", "«Материнское поле»"],
+                correct: 2
+            },
+            {
+                q: "Как звали птицу из легенды в романе «И дольше века длится день», которая кричала: «Вспомни, чья ты кровь?»",
+                options: ["Доненбай", "Алконост", "Умай", "Семург"],
+                correct: 0
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        const questionEl = document.getElementById('question');
+        const optionsContainer = document.getElementById('options');
+        const quizBox = document.getElementById('quiz-box');
+        const resultBox = document.getElementById('result-box');
+        const resultText = document.getElementById('result-text');
+
+        function loadQuestion() {
+            if (currentIdx >= quizData.length) {
+                showResults();
+                return;
+            }
+            
+            const currentQuestion = quizData[currentIdx];
+            questionEl.innerText = currentQuestion.q;
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.innerText = opt;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIdx, clickedBtn) {
+            const correctIdx = quizData[currentIdx].correct;
+            const buttons = optionsContainer.querySelectorAll('.quiz-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIdx === correctIdx) {
+                clickedBtn.classList.add('correct');
+                score++;
+            } else {
+                clickedBtn.classList.add('wrong');
+                buttons[correctIdx].classList.add('correct');
+            }
+
+            currentIdx++;
+            setTimeout(loadQuestion, 1500);
+        }
+
+        function showResults() {
+            quizBox.style.display = 'none';
+            resultBox.style.display = 'block';
+            resultText.innerText = `Ваш результат: ${score} из ${quizData.length} правильных ответов. Наследие Айтматова — это ключ к нашему будущему!`;
+        }
+
+        function restartQuiz() {
+            currentIdx = 0;
+            score = 0;
+            resultBox.style.display = 'none';
+            quizBox.style.display = 'block';
+            loadQuestion();
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>

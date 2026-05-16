@@ -1,0 +1,540 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мини-игры Айтматова</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+        :root {
+            --navy: #11243f;
+            --sky: #4ca4ff;
+            --sun: #ffcf6a;
+            --mint: #77e3be;
+            --shadow: 0 28px 70px rgba(10, 15, 31, 0.24);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+            color: #162436;
+            background:
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.56), transparent 26%),
+                linear-gradient(145deg, #edf6ff 0%, #cfe7ff 38%, #ffe8b6 100%);
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(30px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.3;
+            animation: driftColor 13s ease-in-out infinite;
+        }
+
+        body::before {
+            width: 24rem;
+            height: 24rem;
+            top: -8rem;
+            left: -8rem;
+            background: rgba(76, 164, 255, 0.18);
+        }
+
+        body::after {
+            width: 22rem;
+            height: 22rem;
+            right: -8rem;
+            bottom: -9rem;
+            background: rgba(255, 207, 106, 0.22);
+            animation-delay: -4s;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.74);
+            width: min(100%, 540px);
+            border-radius: 34px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            animation: panelLift 0.9s ease both;
+        }
+
+        .app-container::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 4px;
+            background: linear-gradient(90deg, var(--sun), var(--sky), var(--mint));
+            z-index: 2;
+        }
+        
+        .header {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #10243e 0%, #27558d 52%, #4bb5a7 100%);
+            color: white;
+            padding: 34px 22px 30px;
+            text-align: center;
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            width: 12rem;
+            height: 12rem;
+            right: -3.4rem;
+            top: -4rem;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 68%);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-family: 'Sora', 'Segoe UI', sans-serif;
+            font-size: clamp(1.9rem, 6vw, 2.8rem);
+            line-height: 1.05;
+        }
+
+        .header p {
+            margin: 12px auto 0;
+            max-width: 300px;
+            color: rgba(255, 255, 255, 0.84);
+            line-height: 1.6;
+        }
+
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            background: linear-gradient(135deg, #ffe79e, #ffca57);
+            color: #2d2d2d;
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 1rem;
+            box-shadow: 0 14px 28px rgba(10, 15, 31, 0.18);
+            animation: badgeBob 5s ease-in-out infinite;
+        }
+
+        .levels-grid {
+            padding: 22px;
+            display: grid;
+            gap: 14px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent);
+        }
+
+        .lvl-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 24px;
+            border: 1px solid rgba(17, 36, 63, 0.08);
+            cursor: pointer;
+            transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+            background: rgba(255, 255, 255, 0.82);
+            min-height: 94px;
+            box-shadow: 0 14px 26px rgba(17, 36, 63, 0.08);
+            animation: cardSlide 0.72s ease both;
+        }
+
+        .lvl-card::before {
+            content: "";
+            position: absolute;
+            inset: 1px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08));
+            z-index: 0;
+        }
+
+        .lvl-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .lvl-card:nth-child(2) { animation-delay: 0.06s; }
+        .lvl-card:nth-child(3) { animation-delay: 0.12s; }
+        .lvl-card:nth-child(4) { animation-delay: 0.18s; }
+        .lvl-card:nth-child(5) { animation-delay: 0.24s; }
+
+        .lvl-card.locked {
+            opacity: 0.66;
+            cursor: not-allowed;
+            background: rgba(244, 247, 250, 0.92);
+            filter: saturate(0.72);
+        }
+
+        .lvl-card:not(.locked):hover {
+            border-color: rgba(17, 36, 63, 0.18);
+            transform: translateY(-4px);
+            box-shadow: 0 18px 34px rgba(17, 36, 63, 0.14);
+        }
+
+        .lvl-icon {
+            width: 54px;
+            text-align: center;
+            font-size: 2.45rem;
+            margin-right: 0;
+        }
+
+        .lvl-info h3 {
+            margin: 0;
+            font-family: 'Sora', 'Segoe UI', sans-serif;
+            font-size: 1.08rem;
+        }
+
+        .lvl-info p {
+            margin: 6px 0 0;
+            font-size: 0.84rem;
+            color: #536a7d;
+            line-height: 1.5;
+        }
+
+        .lock-tag {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.15rem;
+        }
+
+        .game-screen {
+            padding: clamp(22px, 4vw, 34px);
+            text-align: center;
+            display: none;
+        }
+
+        .lvl-tag {
+            color: #5f7690;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        .clue {
+            font-size: clamp(3rem, 10vw, 4.5rem);
+            margin: 28px 0;
+            display: block;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .opt-btn {
+            min-height: 56px;
+            padding: 15px;
+            border: 1px solid rgba(17, 36, 63, 0.1);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.92);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            box-shadow: 0 12px 22px rgba(17, 36, 63, 0.08);
+            transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .opt-btn:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, var(--navy), var(--sky));
+            color: white;
+            box-shadow: 0 16px 28px rgba(17, 36, 63, 0.16);
+        }
+        
+        .feedback {
+            min-height: 40px;
+            margin-top: 22px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn {
+            margin-top: 24px;
+            min-height: 48px;
+            padding: 0 18px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(17, 36, 63, 0.1);
+            color: #37506a;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            background: white;
+            box-shadow: 0 12px 22px rgba(17, 36, 63, 0.1);
+        }
+
+        @keyframes driftColor {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(18px, 16px, 0) scale(1.07); }
+        }
+
+        @keyframes panelLift {
+            from {
+                opacity: 0;
+                transform: translateY(26px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes badgeBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes cardSlide {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                align-items: stretch;
+                padding: 12px;
+            }
+
+            .app-container {
+                border-radius: 24px;
+            }
+
+            .header {
+                padding: 26px 18px 24px;
+            }
+
+            .lvl-card {
+                padding: 14px;
+                min-height: 84px;
+                border-radius: 20px;
+            }
+
+            .lvl-card::before {
+                border-radius: 18px;
+            }
+
+            .lvl-icon {
+                font-size: 2.2rem;
+                width: 48px;
+            }
+
+            .lvl-info h3 {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div id="menu">
+        <div class="header">
+            <h1>Мир Айтматова</h1>
+            <div class="score-badge">🌟 <span id="totalPoints">0</span></div>
+            <p>Прокачивай эрудицию и открывай новые уровни по книгам Айтматова.</p>
+        </div>
+        
+        <div class="levels-grid">
+            <div class="lvl-card" onclick="startLvl('beginner')">
+                <div class="lvl-icon">🐣</div>
+                <div class="lvl-info"><h3>Первые шаги</h3><p>Ранние рассказы и повести</p></div>
+            </div>
+
+            <div class="lvl-card locked" id="lvl-mountains">
+                <div class="lvl-icon">⛰️</div>
+                <div class="lvl-info"><h3>Классика гор</h3><p>Нужно 3 очка</p></div>
+                <div class="lock-tag">🔒</div>
+            </div>
+
+            <div class="lvl-card locked" id="lvl-space">
+                <div class="lvl-icon">🚀</div>
+                <div class="lvl-info"><h3>Космос и Вечность</h3><p>Нужно 6 очков</p></div>
+                <div class="lock-tag">🔒</div>
+            </div>
+
+            <div class="lvl-card locked" id="lvl-cinema">
+                <div class="lvl-icon">🎬</div>
+                <div class="lvl-info"><h3>Лица экрана</h3><p>Актеры и роли</p></div>
+                <div class="lock-tag">🔒</div>
+            </div>
+
+            <div class="lvl-card locked" id="lvl-myth">
+                <div class="lvl-icon">🦅</div>
+                <div class="lvl-info"><h3>Древние легенды</h3><p>Мифология книг</p></div>
+                <div class="lock-tag">🔒</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="game" class="game-screen">
+        <div id="lvlName" class="lvl-tag"></div>
+        <span class="clue" id="clue">❓</span>
+        <div class="options-grid" id="options"></div>
+        <div id="feedback" class="feedback"></div>
+        <button class="back-btn" onclick="goToMenu()">↩ Вернуться к уровням</button>
+    </div>
+</div>
+
+<script>
+    let totalScore = 0;
+    const levelTitles = {
+        beginner: 'Первые шаги',
+        mountains: 'Классика гор',
+        space: 'Космос и Вечность',
+        cinema: 'Лица экрана',
+        myth: 'Древние легенды'
+    };
+    const db = {
+        beginner: {
+            req: 0,
+            questions: [
+                { q: "👩‍❤️‍👨 🧣 🚛", a: ["Тополек мой в красной косынке", "Джамиля", "Первый учитель"], c: 0 },
+                { q: "📚 🏫 🧒", a: ["Первый учитель", "Лицом к лицу", "Верблюжий глаз"], c: 0 },
+                { q: "🧺 🌾 👵", a: ["Материнское поле", "Свидание с сыном", "Джамиля"], c: 0 }
+            ]
+        },
+        mountains: {
+            req: 3,
+            questions: [
+                { q: "🚢 🧒 🦌", a: ["Белый пароход", "Ранние журавли", "Прощай, Гюльсары!"], c: 0 },
+                { q: "🐎 👴 🏁", a: ["Прощай, Гюльсары!", "Белый пароход", "Плаха"], c: 0 },
+                { q: "🛶 🐕 🌊", a: ["Пегий пес, бегущий краем моря", "Ранние журавли", "Плаха"], c: 0 }
+            ]
+        },
+        space: {
+            req: 6,
+            questions: [
+                { q: "🚀 🐫 💀", a: ["И дольше века длится день", "Тавро Кассандры", "Плаха"], c: 0 },
+                { q: "🧬 🛰️ 🧠", a: ["Тавро Кассандры", "Плаха", "Буранный полустанок"], c: 0 },
+                { q: "🐺 🏔️ ⛪", a: ["Плаха", "И дольше века длится день", "Прощай, Гюльсары!"], c: 0 }
+            ]
+        },
+        cinema: {
+            req: 9,
+            questions: [
+                { q: "🧔 🍎 🎨", a: ["Суйменкул Чокморов", "Болот Бейшеналиев", "Талгат Нигматулин"], c: 0 },
+                { q: "👧 🏫 🎞️", a: ["Наталья Аринбасарова", "Таттыбюбю Турсунбаева", "Айтурган Темирова"], c: 0 },
+                { q: "👩 👵 🌾", a: ["Бакен Кыдыкеева", "Т. Турсунбаева", "Н. Аринбасарова"], c: 0 }
+            ]
+        },
+        myth: {
+            req: 12,
+            questions: [
+                { q: "🏹 🧠 🚫", a: ["Легенда о Манкурте", "Мать-олениха", "Шесть дураков"], c: 0 },
+                { q: "🦌 🌊 🤱", a: ["Рогатая мать-олениха", "Плаха", "Пегий пес..."], c: 0 },
+                { q: "☁️ 👑 ⏳", a: ["Белое облако Чингисхана", "Тавро Кассандры", "Лицом к лицу"], c: 0 }
+            ]
+        }
+    };
+
+    let activeLvl = null;
+    let qIdx = 0;
+
+    function startLvl(key) {
+        if (totalScore < db[key].req) return;
+        activeLvl = key;
+        qIdx = 0;
+        document.getElementById('menu').style.display = 'none';
+        document.getElementById('game').style.display = 'block';
+        document.getElementById('lvlName').textContent = levelTitles[key];
+        showQ();
+    }
+
+    function showQ() {
+        const quest = db[activeLvl].questions[qIdx];
+        document.getElementById('clue').textContent = quest.q;
+        const optDiv = document.getElementById('options');
+        optDiv.innerHTML = '';
+        document.getElementById('feedback').textContent = '';
+
+        quest.a.forEach((text, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.textContent = text;
+            btn.onclick = () => check(i);
+            optDiv.appendChild(btn);
+        });
+    }
+
+    function check(i) {
+        if (i === db[activeLvl].questions[qIdx].c) {
+            totalScore++;
+            document.getElementById('feedback').textContent = "Великолепно! ✨";
+            document.getElementById('feedback').style.color = "green";
+        } else {
+            document.getElementById('feedback').textContent = "Попробуй еще раз ❌";
+            document.getElementById('feedback').style.color = "red";
+        }
+        
+        qIdx++;
+        setTimeout(() => {
+            if (qIdx < db[activeLvl].questions.length) showQ();
+            else goToMenu();
+        }, 1200);
+    }
+
+    function goToMenu() {
+        document.getElementById('menu').style.display = 'block';
+        document.getElementById('game').style.display = 'none';
+        updateLocks();
+    }
+
+    function updateLocks() {
+        document.getElementById('totalPoints').textContent = totalScore;
+        const keys = ['mountains', 'space', 'cinema', 'myth'];
+        keys.forEach(k => {
+            const el = document.getElementById('lvl-' + k);
+            if (totalScore >= db[k].req) {
+                el.classList.remove('locked');
+                el.querySelector('.lock-tag').textContent = '✅';
+                el.onclick = () => startLvl(k);
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

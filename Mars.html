@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Айтматов: Вселенная Смыслов</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #ffcc00;
+            --epic: #a335ee;
+            --legendary: #ff8000;
+            --rare: #0070dd;
+            --common: #ffffff;
+            --bg: #0a0e14;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: #e0e0e0;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Основной контейнер */
+        #game-interface {
+            width: 1000px;
+            height: 650px;
+            background: rgba(20, 25, 35, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        /* Левая панель: Инвентарь */
+        #inventory-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .inv-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .slot {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            position: relative;
+            transition: 0.3s;
+            cursor: help;
+        }
+
+        .slot.collected { background: rgba(255, 255, 255, 0.08); border-color: var(--gold); }
+        .slot:hover .tooltip { display: block; }
+
+        .tooltip {
+            display: none;
+            position: absolute;
+            bottom: 80px;
+            left: 0;
+            width: 180px;
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            z-index: 10;
+            border: 1px solid var(--gold);
+        }
+
+        /* Правая панель: Геймплей */
+        #main-stage {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        #content-box {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 10px; color: #fff; }
+        .story-text { font-size: 1.2rem; line-height: 1.6; color: #bbb; max-width: 600px; margin-bottom: 30px; }
+
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; max-width: 500px; }
+
+        button {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            transition: 0.3s;
+        }
+
+        button:hover:not(:disabled) { background: var(--gold); color: #000; border-color: var(--gold); }
+        button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* Эффекты редкости */
+        .rarity-legendary { box-shadow: 0 0 15px var(--legendary); border-color: var(--legendary) !important; }
+        .rarity-epic { box-shadow: 0 0 15px var(--epic); border-color: var(--epic) !important; }
+
+        #final-screen { position: absolute; inset: 0; background: var(--bg); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 100; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+<div id="game-interface">
+    <div id="inventory-panel">
+        <h2 style="font-size: 1rem; letter-spacing: 2px;">АРТЕФАКТЫ ( <span id="count">0</span> / 10 )</h2>
+        <div class="inv-grid" id="inv-grid">
+            </div>
+        <div style="margin-top: auto; padding: 10px; background: rgba(0,0,0,0.2);">
+            <small>БАЛЛЫ ЗНАНИЙ:</small>
+            <div id="points" style="font-size: 1.5rem; color: var(--gold);">0</div>
+        </div>
+    </div>
+
+    <div id="main-stage">
+        <div class="stats-bar">
+            <span id="location-tag">ЛОКАЦИЯ: СТЕПЬ</span>
+            <span id="rank-tag">РАНГ: УЧЕНИК</span>
+        </div>
+
+        <div id="content-box">
+            <h1 id="title">Начало Путешествия</h1>
+            <p class="story-text" id="description">Вы стоите на перекрестке времен. Чтобы восстановить Вселенную Айтматова, нужно найти 10 утерянных символов его великих книг.</p>
+            <div class="btn-group" id="actions">
+                <button onclick="startGame()" style="grid-column: span 2;">ОТКРЫТЬ ПЕРВУЮ ГЛАВУ</button>
+            </div>
+        </div>
+
+        <div id="final-screen">
+            <h1 style="color: var(--legendary);">ВЫ — МАСТЕР ПАМЯТИ</h1>
+            <p>Все 10 артефактов возвращены в Вечность.</p>
+            <button onclick="location.reload()">НАЧАТЬ ЗАНОВО</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // База артефактов
+    const artifacts = [
+        { id: 0, name: "Белый пароход", icon: "🚢", rarity: "legendary", loc: "Иссык-Куль", q: "О чем мечтал мальчик, глядя на далекий корабль?", a: ["Стать рыбой", "Стать капитаном", "Найти золото"], c: 0, desc: "Мечта о чистоте и недостижимом счастье." },
+        { id: 1, name: "Колокольчик", icon: "🔔", rarity: "common", loc: "Аул Куркуреу", q: "Что символизировал первый колокольчик Дюйшена?", a: ["Конец войны", "Свет знаний", "Призыв к обеду"], c: 1, desc: "Начало новой эры просвещения." },
+        { id: 2, name: "Шлем Манкурта", icon: "🏺", rarity: "epic", loc: "Сары-Озек", q: "Что терял человек, на которого надели «шири»?", a: ["Зрение", "Силу", "Память"], c: 2, desc: "Предупреждение о потере корней." },
+        { id: 3, name: "Красная косынка", icon: "🧣", rarity: "rare", loc: "Перевал", q: "Кого Ильяз встретил на дороге в 'Тополек мой в красной косынке'?", a: ["Асель", "Джамилю", "Алтынай"], c: 0, desc: "Символ первой любви и горьких ошибок." },
+        { id: 4, name: "Стремя Гульсары", icon: "🏇", rarity: "epic", loc: "Горы", q: "Какой масти был легендарный иноходец Танабая?", a: ["Вороной", "Светло-серый", "Гнедой"], c: 1, desc: "Ода свободе и трагедии старого мира." },
+        { id: 5, name: "Письмо", icon: "✉️", rarity: "common", loc: "Поле", q: "Кому Толгонай рассказывала свою исповедь?", a: ["Детям", "Земле (Полю)", "Мужу"], c: 1, desc: "Сила материнства и стойкость народа." },
+        { id: 6, name: "Чучело Совы", icon: "🦉", rarity: "rare", loc: "Лес", q: "Кто был единственным другом мальчика в 'Белом пароходе' кроме деда?", a: ["Старик Момун", "Растения и камни", "Дядя Орозкул"], c: 1, desc: "Одиночество чистого ребенка." },
+        { id: 7, name: "Рога Оленихи", icon: "🦌", rarity: "legendary", loc: "Тянь-Шань", q: "Кто, по легенде, спас детей от врагов и стал матерью рода?", a: ["Волчица", "Рогатая Мать-олениха", "Беркут"], c: 1, desc: "Связь поколений и святость природы." },
+        { id: 8, name: "Поезд", icon: "🚂", rarity: "rare", loc: "Разъезд", q: "Какое время упоминается в названии 'И дольше века длится...'?", a: ["Час", "Год", "День"], c: 2, desc: "Бесконечность человеческой судьбы." },
+        { id: 9, name: "Волчья шкура", icon: "🐺", rarity: "epic", loc: "Моюнкумы", q: "Как звали волчицу из романа 'Плаха'?", a: ["Акбара", "Ташчайнар", "Сейде"], c: 0, desc: "Трагедия природы, разрушенной человеком." }
+    ];
+
+    let points = 0;
+    let currentArt = 0;
+    let collectedCount = 0;
+
+    // Инициализация слотов
+    function initInventory() {
+        const grid = document.getElementById('inv-grid');
+        artifacts.forEach(art => {
+            const slot = document.createElement('div');
+            slot.className = `slot rarity-${art.rarity}`;
+            slot.id = `slot-${art.id}`;
+            slot.innerHTML = "?";
+            slot.innerHTML += `<div class="tooltip"><b>${art.name}</b><br>Заблокировано</div>`;
+            grid.appendChild(slot);
+        });
+    }
+
+    function startGame() {
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentArt >= artifacts.length) {
+            document.getElementById('final-screen').style.display = 'flex';
+            return;
+        }
+
+        const data = artifacts[currentArt];
+        document.getElementById('location-tag').innerText = `ЛОКАЦИЯ: ${data.loc.toUpperCase()}`;
+        document.getElementById('title').innerText = `Поиск: ${data.name}`;
+        document.getElementById('description').innerText = data.q;
+
+        const actions = document.getElementById('actions');
+        actions.innerHTML = '';
+
+        data.options = data.a; // Для удобства
+        data.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            actions.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx) {
+        const data = artifacts[currentArt];
+        if (idx === data.c) {
+            points += 100;
+            collectedCount++;
+            unlockArtifact(data);
+            currentArt++;
+            updateUI();
+            alert("ПРАВИЛЬНО! Артефакт восстановлен.");
+            showQuestion();
+        } else {
+            points -= 20;
+            updateUI();
+            alert("ОШИБКА. Память искажена. Попробуйте другой вариант.");
+        }
+    }
+
+    function unlockArtifact(art) {
+        const slot = document.getElementById(`slot-${art.id}`);
+        slot.classList.add('collected');
+        slot.innerHTML = art.icon;
+        slot.innerHTML += `<div class="tooltip"><b>${art.name}</b><br>${art.desc}</div>`;
+    }
+
+    function updateUI() {
+        document.getElementById('points').innerText = points;
+        document.getElementById('count').innerText = collectedCount;
+        if (points > 500) document.getElementById('rank-tag').innerText = "РАНГ: ХРАНИТЕЛЬ";
+        if (points > 900) document.getElementById('rank-tag').innerText = "РАНГ: МАСТЕР";
+    }
+
+    initInventory();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../../Новая папка"
+		},
+		{
+			"path": "../../Html"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "Html"
+	}
+}

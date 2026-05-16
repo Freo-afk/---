@@ -1,0 +1,466 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Колония Марса: Выживание</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Orbitron:wght@500;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            position: relative;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 126, 87, 0.18), transparent 20%),
+                radial-gradient(circle at 80% 12%, rgba(56, 189, 248, 0.12), transparent 24%),
+                linear-gradient(135deg, #090c19 0%, #170917 45%, #2a0d0d 100%);
+            color: #f5f7ff;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            display: flex;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.34;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1px),
+                radial-gradient(circle at 62% 16%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1px),
+                radial-gradient(circle at 78% 68%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px),
+                radial-gradient(circle at 30% 82%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1px);
+            animation: driftStars 30s linear infinite;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 28rem;
+            height: 28rem;
+            right: -8rem;
+            bottom: -10rem;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 71, 71, 0.22), transparent 64%);
+            filter: blur(30px);
+            pointer-events: none;
+            animation: auraPulse 8s ease-in-out infinite;
+        }
+
+        #sidebar {
+            width: min(340px, 100%);
+            background: linear-gradient(180deg, rgba(8, 11, 25, 0.8), rgba(17, 10, 16, 0.64));
+            backdrop-filter: blur(18px);
+            border-right: 1px solid rgba(255, 91, 91, 0.28);
+            padding: 26px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 10;
+            box-shadow: 20px 0 40px rgba(0, 0, 0, 0.22);
+        }
+
+        #sidebar h2 {
+            margin: 0;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.14em;
+            font-size: 1.2rem;
+        }
+
+        #sidebar h3 {
+            margin: 6px 0 0;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.12em;
+            font-size: 0.95rem;
+            color: rgba(245, 247, 255, 0.72);
+        }
+
+        .res-box {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 71, 71, 0.04));
+            padding: 16px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 71, 71, 0.38);
+            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.24);
+        }
+
+        .res-box.secondary {
+            border-color: rgba(71, 163, 255, 0.42);
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(71, 163, 255, 0.08));
+        }
+
+        .res-val {
+            color: #ff7272;
+            font-size: 1.6rem;
+            display: block;
+            margin-top: 6px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .res-val.secondary {
+            color: #67b8ff;
+        }
+
+        #main-view {
+            flex-grow: 1;
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px 52px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        #main-view::before {
+            content: "";
+            position: absolute;
+            inset: 12% 10% 8%;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 32px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+        }
+
+        #main-view::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.16;
+            background:
+                linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 24%, rgba(0, 0, 0, 0.82) 100%);
+        }
+
+        #main-view > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .title-glow {
+            margin: 0 0 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.8rem, 5vw, 3.3rem);
+            letter-spacing: 0.18em;
+            text-shadow: 0 0 18px rgba(255, 71, 71, 0.5);
+        }
+
+        #planet {
+            width: clamp(220px, 35vw, 340px);
+            height: clamp(220px, 35vw, 340px);
+            background:
+                radial-gradient(circle at 30% 28%, rgba(255, 206, 160, 0.38) 0 10%, transparent 11%),
+                radial-gradient(circle at 62% 38%, rgba(120, 30, 24, 0.42) 0 16%, transparent 17%),
+                radial-gradient(circle at 42% 66%, rgba(255, 160, 120, 0.2) 0 12%, transparent 13%),
+                radial-gradient(circle at 72% 70%, rgba(90, 20, 18, 0.42) 0 15%, transparent 16%),
+                linear-gradient(160deg, #bf5932 0%, #8d2a1f 48%, #3f1113 100%);
+            border-radius: 50%;
+            box-shadow:
+                inset -20px -20px 50px rgba(0, 0, 0, 0.88),
+                0 0 0 8px rgba(255, 255, 255, 0.04),
+                0 0 60px rgba(255, 71, 71, 0.42);
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.3s ease, filter 0.3s ease;
+            position: relative;
+            animation: planetPulse 5s ease-in-out infinite;
+        }
+
+        #planet::before {
+            content: "";
+            position: absolute;
+            inset: -18px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left-color: rgba(255, 112, 112, 0.4);
+            border-right-color: rgba(255, 112, 112, 0.1);
+            animation: spinRing 16s linear infinite;
+        }
+
+        #planet:hover {
+            transform: scale(1.03);
+            filter: saturate(1.08);
+            box-shadow:
+                inset -20px -20px 50px rgba(0, 0, 0, 0.9),
+                0 0 0 8px rgba(255, 255, 255, 0.04),
+                0 0 76px rgba(255, 71, 71, 0.54);
+        }
+
+        #planet:active {
+            transform: scale(0.96);
+        }
+
+        .subcopy {
+            margin-top: 26px;
+            max-width: 420px;
+            color: rgba(230, 236, 255, 0.68);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .shop-btn {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(255, 71, 71, 0.92), rgba(168, 25, 25, 0.88));
+            border: 1px solid rgba(255, 157, 157, 0.18);
+            color: white;
+            padding: 14px 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            text-align: left;
+            box-shadow: 0 16px 28px rgba(0, 0, 0, 0.18);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+        }
+
+        .shop-btn small {
+            color: rgba(255, 255, 255, 0.72);
+        }
+
+        .shop-btn:disabled {
+            opacity: 0.38;
+            filter: grayscale(0.45);
+        }
+
+        .shop-btn:hover:not(:disabled) {
+            transform: translateX(4px) translateY(-2px);
+            box-shadow: 0 20px 34px rgba(255, 71, 71, 0.22);
+        }
+
+        #notif {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            width: min(280px, calc(100vw - 32px));
+            z-index: 20;
+        }
+
+        .toast {
+            background: rgba(23, 12, 16, 0.82);
+            padding: 12px 14px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.28);
+            animation: slideIn 0.45s ease-out;
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            color: #ffd27d;
+            font-weight: 800;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 12px rgba(255, 174, 94, 0.44);
+            animation: floatUp 0.95s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes floatUp {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-100px); }
+        }
+
+        @keyframes spinRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes planetPulse {
+            0%, 100% { box-shadow: inset -20px -20px 50px rgba(0, 0, 0, 0.88), 0 0 0 8px rgba(255, 255, 255, 0.04), 0 0 60px rgba(255, 71, 71, 0.42); }
+            50% { box-shadow: inset -20px -20px 50px rgba(0, 0, 0, 0.88), 0 0 0 8px rgba(255, 255, 255, 0.04), 0 0 84px rgba(255, 100, 100, 0.52); }
+        }
+
+        @keyframes driftStars {
+            from { transform: translateY(0); }
+            to { transform: translateY(24px); }
+        }
+
+        @keyframes auraPulse {
+            0%, 100% { transform: scale(1); opacity: 0.22; }
+            50% { transform: scale(1.08); opacity: 0.32; }
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                overflow: auto;
+            }
+
+            #sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 71, 71, 0.3);
+                padding: 20px 16px;
+            }
+
+            #main-view {
+                min-height: 60svh;
+                padding: 96px 16px 40px;
+            }
+
+            #main-view::before {
+                inset: 10% 4% 6%;
+            }
+
+            #notif {
+                position: fixed;
+                top: 16px;
+                right: 16px;
+                z-index: 20;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .title-glow {
+                font-size: clamp(1.6rem, 7vw, 2.4rem);
+                margin-bottom: 24px;
+            }
+
+            .subcopy {
+                font-size: 0.95rem;
+            }
+
+            .shop-btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h2>КОЛОНИЯ "АРЕС"</h2>
+    <div class="res-box">
+        ЭНЕРГИЯ: <span id="energy" class="res-val">0</span>
+        <small>+<span id="income">0</span>/сек</small>
+    </div>
+    
+    <div class="res-box secondary">
+        МЕТАЛЛ: <span id="metal" class="res-val secondary">0</span>
+    </div>
+
+    <h3>МАГАЗИН</h3>
+    <button class="shop-btn" id="upgrade1" onclick="buy(10, 'drill')">
+        🚜 Бур (10 Металл) <br><small>Автодобыча +1/сек</small>
+    </button>
+    <button class="shop-btn" id="upgrade2" onclick="buy(50, 'solar')">
+        ☀️ Панель (50 Энергия) <br><small>Множитель клика x2</small>
+    </button>
+    <button class="shop-btn" id="upgrade3" onclick="buy(200, 'shield')">
+        🛡 Щит (200 Металл) <br><small>Защита от бурь</small>
+    </button>
+</div>
+
+<div id="main-view">
+    <div id="notif"></div>
+    <h1 class="title-glow">ДОБЫВАЙ РЕСУРСЫ</h1>
+    <div id="planet" onclick="clickPlanet(event)"></div>
+    <p class="subcopy">Кликай на Марс, чтобы собирать материалы и постепенно развивать свою колонию.</p>
+</div>
+
+<script>
+    let energy = 0;
+    let metal = 0;
+    let income = 0;
+    let clickPower = 1;
+    let hasShield = false;
+
+    // Клик по планете
+    function clickPlanet(e) {
+        energy += clickPower;
+        metal += Math.floor(clickPower / 2);
+        
+        createParticle(e.clientX, e.clientY, `+${clickPower}`);
+        updateUI();
+    }
+
+    function createParticle(x, y, text) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        p.innerText = text;
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+    }
+
+    // Магазин
+    function buy(cost, type) {
+        if (type === 'drill' && metal >= cost) {
+            metal -= cost;
+            income += 1;
+            notify("Бур запущен!", "#47a3ff");
+        } else if (type === 'solar' && energy >= cost) {
+            energy -= cost;
+            clickPower *= 2;
+            notify("Энергия удвоена!", "#ffcc00");
+        } else if (type === 'shield' && metal >= cost) {
+            metal -= cost;
+            hasShield = true;
+            notify("Щит активирован!", "#47ff7e");
+        }
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('energy').innerText = Math.floor(energy);
+        document.getElementById('metal').innerText = Math.floor(metal);
+        document.getElementById('income').innerText = income;
+        
+        // Блокировка кнопок
+        document.getElementById('upgrade1').disabled = metal < 10;
+        document.getElementById('upgrade2').disabled = energy < 50;
+        document.getElementById('upgrade3').disabled = metal < 200 || hasShield;
+    }
+
+    function notify(text, color) {
+        const n = document.createElement('div');
+        n.className = 'toast';
+        n.style.background = color;
+        n.innerText = text;
+        document.getElementById('notif').appendChild(n);
+        setTimeout(() => n.remove(), 3000);
+    }
+
+    // Цикл игры (доход в секунду)
+    setInterval(() => {
+        energy += income;
+        metal += income * 0.5;
+        updateUI();
+    }, 1000);
+
+    // Случайные события (Буря)
+    setInterval(() => {
+        if (Math.random() > 0.8) {
+            if (hasShield) {
+                notify("🛡 Щит отразил бурю!", "green");
+            } else {
+                let loss = Math.floor(energy * 0.2);
+                energy -= loss;
+                notify(`⚠️ БУРЯ! Потеряно ${loss} энергии`, "red");
+            }
+            updateUI();
+        }
+    }, 10000);
+
+</script>
+</body>
+</html>

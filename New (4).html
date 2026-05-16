@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Переход в библиотеку</title>
+<meta http-equiv="refresh" content="0; url=New%20.html">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;700&display=swap');
+
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        font-family: 'Manrope', 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #162454 0%, #8b1e3f 48%, #f1a92b 100%);
+        color: #fff8f0;
+    }
+    body::before,
+    body::after {
+        content: "";
+        position: fixed;
+        width: 24rem;
+        height: 24rem;
+        border-radius: 50%;
+        filter: blur(34px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.32;
+        animation: drift 14s ease-in-out infinite;
+    }
+    body::before {
+        top: -8rem;
+        left: -8rem;
+        background: rgba(255, 221, 133, 0.32);
+    }
+    body::after {
+        right: -8rem;
+        bottom: -8rem;
+        background: rgba(115, 203, 255, 0.2);
+        animation-delay: -4s;
+    }
+    .card {
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+        width: min(100%, 560px);
+        padding: 32px;
+        border-radius: 30px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 28px 70px rgba(10, 14, 35, 0.28);
+        animation: cardIn 0.85s ease both;
+    }
+    .card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 4px;
+        background: linear-gradient(90deg, #ffd36d, rgba(255,255,255,0));
+    }
+    h1 {
+        margin: 0 0 12px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: clamp(2.4rem, 6vw, 3.6rem);
+        line-height: 0.98;
+    }
+    p {
+        margin: 0;
+        line-height: 1.7;
+        color: rgba(255, 248, 240, 0.84);
+    }
+    a {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+        min-height: 50px;
+        padding: 0 20px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.94);
+        color: #1a2a6c;
+        text-decoration: none;
+        font-weight: 800;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        box-shadow: 0 12px 24px rgba(12, 18, 40, 0.18);
+    }
+    a:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 28px rgba(12, 18, 40, 0.22);
+    }
+    @keyframes drift {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(18px, 20px, 0) scale(1.08); }
+    }
+    @keyframes cardIn {
+        from {
+            opacity: 0;
+            transform: translateY(24px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+<script>
+window.location.replace('New%20.html');
+</script>
+</head>
+<body>
+    <main class="card">
+        <h1>Открываю библиотеку</h1>
+        <p>Если переход не сработал автоматически, нажмите кнопку ниже.</p>
+        <a href="New%20.html">Перейти</a>
+    </main>
+</body>
+</html>

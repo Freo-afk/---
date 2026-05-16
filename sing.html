@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой Аудио-плеер</title>
+    <style>
+        :root { --primary: #6366f1; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 500px; background: var(--card); padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        
+        h1 { font-size: 1.5rem; margin-bottom: 5px; text-align: center; }
+        .author { color: #94a3b8; text-align: center; margin-bottom: 20px; font-size: 0.9rem; }
+
+        audio { width: 100%; filter: invert(100%) hue-rotate(180deg); opacity: 0.9; }
+
+        .controls-extra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 10px; }
+        select { background: transparent; color: white; border: 1px solid #475569; border-radius: 5px; padding: 2px 5px; }
+
+        .playlist { list-style: none; padding: 0; max-height: 300px; overflow-y: auto; border-top: 1px solid #334155; }
+        .playlist li { padding: 12px 15px; border-bottom: 1px solid #334155; cursor: pointer; display: flex; justify-content: space-between; transition: 0.2s; }
+        .playlist li:hover { background: rgba(99, 102, 241, 0.1); }
+        .playlist li.active { border-left: 4px solid var(--primary); background: rgba(99, 102, 241, 0.2); color: var(--primary); }
+        
+        /* Скроллбар */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Название Книги</h1>
+    <div class="author">Автор Книги</div>
+
+    <div class="controls-extra">
+        <span id="track-title">Выберите главу</span>
+        <label>
+            Скорость: 
+            <select id="speed">
+                <option value="0.8">0.8x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
+            </select>
+        </label>
+    </div>
+
+    <audio id="main-player" controls></audio>
+
+    <ul class="playlist" id="playlist">
+        <!-- ВСТАВЛЯЙТЕ СВОИ ФАЙЛЫ ТУТ -->
+        <li data-src="ГЛАВА_1.mp3">01. Глава первая</li>
+        <li data-src="ГЛАВА_2.mp3">02. Глава вторая</li>
+        <li data-src="ГЛАВА_3.mp3">03. Глава третья</li>
+        <li data-src="ГЛАВА_4.mp3">04. Глава четвертая</li>
+    </ul>
+</div>
+
+<script>
+    const audio = document.getElementById('main-player');
+    const playlist = document.getElementById('playlist');
+    const tracks = playlist.querySelectorAll('li');
+    const speedSelect = document.getElementById('speed');
+    const titleDisplay = document.getElementById('track-title');
+
+    tracks.forEach(track => {
+        track.addEventListener('click', () => {
+            // Удаляем активный класс у всех
+            tracks.forEach(t => t.classList.remove('active'));
+            
+            // Загружаем трек
+            audio.src = track.getAttribute('data-src');
+            track.classList.add('active');
+            titleDisplay.innerText = track.innerText;
+            
+            audio.playbackRate = speedSelect.value; // сохраняем скорость
+            audio.play();
+        });
+    });
+
+    // Изменение скорости на лету
+    speedSelect.addEventListener('change', () => {
+        audio.playbackRate = speedSelect.value;
+    });
+
+    // Автоматическое переключение на следующий трек
+    audio.onended = () => {
+        let current = playlist.querySelector('.active');
+        let next = current ? current.nextElementSibling : null;
+        if (next) next.click();
+    };
+</script>
+
+</body>
+</html>
